@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IKUNDE USSD Premium Demo</title>
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #0b3d91, #1e90ff);
+  display:flex; justify-content:center; align-items:center;
+  height:100vh; margin:0;
+}
+.phone {
+  background:#111;
+  padding:20px;
+  border-radius:30px;
+  width:340px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.6);
+}
+.header {
+  color:white;
+  text-align:center;
+  margin-bottom:10px;
+  font-size:18px;
+}
+.screen {
+  background:#000;
+  padding:15px;
+  height:380px;
+  overflow:auto;
+  border-radius:15px;
+  color:#00ff9c;
+  white-space:pre-line;
+  font-size:15px;
+}
+input {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:10px;
+  border:none;
+  font-size:16px;
+}
+.lang-buttons {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+.lang-buttons button {
+  flex:1;
+  margin:2px;
+  padding:5px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+<div class="header"><b>IKUNDE 🇷🇼</b></div>
+
+<div class="lang-buttons">
+<button onclick="setLang('en')">EN</button>
+<button onclick="setLang('fr')">FR</button>
+<button onclick="setLang('rw')">RW</button>
+</div>
+
+<div class="screen" id="screen"></div>
+<input type="text" id="input" placeholder="Enter option..." onkeydown="handleInput(event)">
+</div>
+
+<script>
+
+let state = "menu";
+let lang = "en";
+
+const userLang = navigator.language || navigator.userLanguage;
+if(userLang.startsWith("rw")) lang="rw";
+else if(userLang.startsWith("fr")) lang="fr";
+
+const text = {
+  en: {
+    welcome: "Welcome to IKUNDE",
+    menu: "1. Find Facility\n2. Book Appointment\n3. Emergency\n0. Exit",
+    district: "Select District:",
+    service: "Choose Service:",
+    confirm: "Confirm Booking?\n1. Yes\n0. Back",
+    success: "Booking Successful!\nCode: ",
+    emergency: "Call 912 for Ambulance"
+  },
+  fr: {
+    welcome: "Bienvenue à IKUNDE",
+    menu: "1. Trouver hôpital\n2. Rendez-vous\n3. Urgence\n0. Quitter",
+    district: "Choisir district:",
+    service: "Choisir service:",
+    confirm: "Confirmer?\n1. Oui\n0. Retour",
+    success: "Réservation réussie!\nCode: ",
+    emergency: "Appelez 912 ambulance"
+  },
+  rw: {
+    welcome: "Murakaza neza kuri IKUNDE",
+    menu: "1. Shaka ivuriro\n2. Fata gahunda\n3. Ubutabazi\n0. Sohoka",
+    district: "Hitamo akarere:",
+    service: "Hitamo serivisi:",
+    confirm: "Emeza?\n1. Yego\n0. Subira",
+    success: "Byagenze neza!\nCode: ",
+    emergency: "Hamagara 912"
+  }
+};
+
+const districts = ["Gasabo","Kicukiro","Nyarugenge","Bugesera","Kayonza","Rubavu"];
+const services = ["Consultation","Sexual Health","HIV Testing","Mental Health","Vaccination"];
+
+function show(t){ document.getElementById("screen").innerText = t; }
+
+function setLang(l){ lang = l; mainMenu(); }
+
+function mainMenu(){
+  state="menu";
+  show(text[lang].welcome + "\n\n" + text[lang].menu);
+}
+
+function listDistricts(){
+  let txt = text[lang].district + "\n";
+  districts.forEach((d,i)=> txt+=(i+1)+". "+d+"\n");
+  show(txt+"0. Back");
+  state="district";
+}
+
+function listServices(){
+ let txt = text[lang].service + "\n";
+ services.forEach((s,i)=> txt+=(i+1)+". "+s+"\n");
+ show(txt+"0. Back");
+ state="service";
+}
+
+function handleInput(e){
+ if(e.key==="Enter"){
+   let val = e.target.value;
+   e.target.value="";
+
+   if(state==="menu"){
+     if(val==="1"||val==="2") listDistricts();
+     else if(val==="3"){ show(text[lang].emergency); }
+     else mainMenu();
+   }
+   else if(state==="district"){
+     listServices();
+   }
+   else if(state==="service"){
+     show(text[lang].confirm);
+     state="confirm";
+   }
+   else if(state==="confirm"){
+     if(val==="1"){
+       let code="IK"+Math.floor(1000+Math.random()*9000);
+       show(text[lang].success+code);
+     } else mainMenu();
+   }
+ }
+}
+
+mainMenu();
+
+</script>
+</body>
+</html>
